@@ -1,0 +1,36 @@
+.sessions-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+.sessions-sidebar-title {
+  font-weight: 600;
+}
+.sessions-sidebar-nav {
+  list-style: none;
+}
+.sessions-sidebar-nav li {
+  margin: 0 0 3px 0;
+}
+.sessions-sidebar-link {
+  align-items: center;
+  display: inline-flex;
+  text-align: left;
+  width: 100%;
+}
+.sessions-sidebar-link-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.sessions-sidebar-link-label {
+  flex: 1;
+}
+.sessions-sidebar-link.is-active {
+  font-weight: 600;
+}
+.sessions-content section {
+  margin: 0;
+}
+.sessions-content h2 {
+  margin-top: 0;
+}
