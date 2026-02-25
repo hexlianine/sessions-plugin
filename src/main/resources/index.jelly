@@ -1,0 +1,13 @@
+<?jelly escape-by-default='true'?>
+<div>
+  Sessions is a Jenkins plugin for Jenkins session management and Jenkins
+  monitoring, giving administrators clear visibility into Jenkins user sessions
+  and Jenkins HTTP sessions while also supporting Jenkins build queue
+  monitoring, Jenkins running builds, and Jenkins agent management. From a
+  single Jenkins operations dashboard for Jenkins system administration, teams
+  can review session summaries, check Jenkins online agents and Jenkins offline
+  agents, inspect Jenkins API token visibility, and run common CI/CD operations
+  such as Jenkins build abort, Jenkins queue cancel, Jenkins agent disconnect,
+  and Jenkins agent reconnect to improve day-to-day DevOps automation and
+  Jenkins controller operations.
+</div>

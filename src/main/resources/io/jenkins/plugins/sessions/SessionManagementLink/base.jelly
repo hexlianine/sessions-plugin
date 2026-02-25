@@ -1,0 +1,375 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core"
+  xmlns:l="/lib/layout"
+  xmlns:f="/lib/form">
+  <l:layout title="Sessions">
+    <l:main-panel>
+      <style>
+        .sessions-layout {
+          display: grid;
+          gap: 24px;
+          grid-template-columns: 300px minmax(0, 1fr);
+          align-items: start;
+        }
+        .sessions-sidebar-title {
+          margin: 0 0 12px 0;
+        }
+        .sessions-sidebar-nav {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+        }
+        .sessions-sidebar-nav li {
+          margin: 0 0 3px 0;
+        }
+        .sessions-sidebar-link {
+          display: block;
+          text-align: left;
+          width: 100%;
+        }
+        .sessions-sidebar-link.is-active {
+          font-weight: 600;
+        }
+        .sessions-content section {
+          margin: 0;
+        }
+        .sessions-content h2 {
+          margin-top: 0;
+        }
+      </style>
+
+      <div class="sessions-layout">
+        <aside>
+          <h2 class="sessions-sidebar-title">Sessions</h2>
+          <ul class="sessions-sidebar-nav">
+            <li>
+              <a href="${it.managementContextPath}/user"
+                class="sessions-sidebar-link jenkins-button ${selectedSection == 'user' ? 'jenkins-button--primary is-active' : ''}">
+                User sessions
+              </a>
+            </li>
+            <li>
+              <a href="${it.managementContextPath}/http"
+                class="sessions-sidebar-link jenkins-button ${selectedSection == 'http' ? 'jenkins-button--primary is-active' : ''}">
+                HTTP sessions
+              </a>
+            </li>
+            <li>
+              <a href="${it.managementContextPath}/api"
+                class="sessions-sidebar-link jenkins-button ${selectedSection == 'api' ? 'jenkins-button--primary is-active' : ''}">
+                API token sessions
+              </a>
+            </li>
+            <li>
+              <a href="${it.managementContextPath}/build"
+                class="sessions-sidebar-link jenkins-button ${selectedSection == 'build' ? 'jenkins-button--primary is-active' : ''}">
+                Build sessions
+              </a>
+            </li>
+            <li>
+              <a href="${it.managementContextPath}/agent"
+                class="sessions-sidebar-link jenkins-button ${selectedSection == 'agent' ? 'jenkins-button--primary is-active' : ''}">
+                Agent sessions
+              </a>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="sessions-content">
+          <j:if test="${selectedSection == 'user'}">
+            <section>
+              <h2>User Sessions</h2>
+              <table class="jenkins-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Session timeout</td>
+                    <td>${it.sessionTimeoutSeconds} seconds</td>
+                  </tr>
+                  <tr>
+                    <td>Active users</td>
+                    <td>${it.sessionSummary.totalUsers}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <j:if test="${it.activeSessionCount == 0}">
+                <p>No active user sessions found.</p>
+              </j:if>
+              <j:if test="${it.activeSessionCount > 0}">
+                <table class="jenkins-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">User ID</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <j:forEach var="userId" items="${it.activeUsers}">
+                      <tr>
+                        <td>${userId}</td>
+                      </tr>
+                    </j:forEach>
+                  </tbody>
+                </table>
+              </j:if>
+            </section>
+          </j:if>
+
+          <j:if test="${selectedSection == 'http'}">
+            <section>
+              <h2>HTTP Sessions</h2>
+              <table class="jenkins-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Active HTTP sessions</td>
+                    <td>${it.activeHttpSessionCount}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <j:if test="${empty(it.activeHttpSessionSnapshots)}">
+                <p>No active HTTP sessions found.</p>
+              </j:if>
+              <j:if test="${!empty(it.activeHttpSessionSnapshots)}">
+                <table class="jenkins-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">User ID / User Name</th>
+                      <th scope="col">Created At</th>
+                      <th scope="col">Last Activity</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <j:forEach var="s" items="${it.activeHttpSessionSnapshots}">
+                      <tr>
+                        <td>${s.userId} / ${it.retrieveUserName(s.userId)}</td>
+                        <td>${it.formatLocalDateTime(s.createdAt)}</td>
+                        <td>${it.formatLocalDateTime(s.lastActivity)}</td>
+                        <td>
+                          <f:form method="post" action="invalidateUser">
+                            <input type="hidden" name="userId" value="${s.userId}" />
+                            <button type="submit" class="jenkins-button jenkins-!-destructive-color">
+                              Invalidate
+                            </button>
+                          </f:form>
+                        </td>
+                      </tr>
+                    </j:forEach>
+                  </tbody>
+                </table>
+              </j:if>
+            </section>
+          </j:if>
+
+          <j:if test="${selectedSection == 'api'}">
+            <section>
+              <h2>API Token Sessions</h2>
+              <j:if test="${empty(it.activeUsersWithApiTokens)}">
+                <p>No active users have API tokens.</p>
+              </j:if>
+              <j:if test="${!empty(it.activeUsersWithApiTokens)}">
+                <table class="jenkins-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">User ID</th>
+                      <th scope="col">API Tokens</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <j:forEach var="tokenInfo" items="${it.activeUsersWithApiTokens}">
+                      <tr>
+                        <td>${tokenInfo.userId}</td>
+                        <td>${tokenInfo.tokenCount}</td>
+                      </tr>
+                    </j:forEach>
+                  </tbody>
+                </table>
+              </j:if>
+            </section>
+          </j:if>
+
+          <j:if test="${selectedSection == 'build'}">
+            <section>
+              <h2>Build Sessions</h2>
+              <table class="jenkins-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Running builds</td>
+                    <td>${it.sessionSummary.runningBuilds}</td>
+                  </tr>
+                  <tr>
+                    <td>Queued builds</td>
+                    <td>${it.sessionSummary.queuedBuilds}</td>
+                  </tr>
+                  <tr>
+                    <td>Total executors</td>
+                    <td>${it.executorCount}</td>
+                  </tr>
+                  <tr>
+                    <td>Busy executors</td>
+                    <td>${it.busyExecutorCount}</td>
+                  </tr>
+                  <tr>
+                    <td>Idle executors</td>
+                    <td>${it.idleExecutorCount}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <h3>Queued Builds</h3>
+              <f:form method="post" action="cancelAllQueuedBuilds">
+                <button type="submit" class="jenkins-button jenkins-!-destructive-color jenkins-!-margin-bottom-2">
+                  Cancel All Queued Builds
+                </button>
+              </f:form>
+              <j:if test="${empty(it.queuedBuildItems)}">
+                <p>No queued builds found.</p>
+              </j:if>
+              <j:if test="${!empty(it.queuedBuildItems)}">
+                <table class="jenkins-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Queue ID</th>
+                      <th scope="col">Build</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <j:forEach var="queuedBuild" items="${it.queuedBuildItems}">
+                      <tr>
+                        <td>${queuedBuild.id}</td>
+                        <td>${queuedBuild.fullDisplayName}</td>
+                        <td>
+                          <f:form method="post" action="cancelQueuedBuild">
+                            <input type="hidden" name="itemId" value="${queuedBuild.id}" />
+                            <button type="submit" class="jenkins-button jenkins-!-destructive-color">
+                              Cancel
+                            </button>
+                          </f:form>
+                        </td>
+                      </tr>
+                    </j:forEach>
+                  </tbody>
+                </table>
+              </j:if>
+
+              <h3>Running Builds</h3>
+              <j:if test="${empty(it.runningBuildItems)}">
+                <p>No running builds found.</p>
+              </j:if>
+              <j:if test="${!empty(it.runningBuildItems)}">
+                <table class="jenkins-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Build</th>
+                      <th scope="col">Job</th>
+                      <th scope="col">Build #</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <j:forEach var="runningBuild" items="${it.runningBuildItems}">
+                      <tr>
+                        <td>${runningBuild.fullDisplayName}</td>
+                        <td>${runningBuild.jobFullName}</td>
+                        <td>${runningBuild.number}</td>
+                        <td>
+                          <f:form method="post" action="abortBuild">
+                            <input type="hidden" name="jobFullName" value="${runningBuild.jobFullName}" />
+                            <input type="hidden" name="buildNumber" value="${runningBuild.number}" />
+                            <button type="submit" class="jenkins-button jenkins-!-destructive-color">
+                              Abort
+                            </button>
+                          </f:form>
+                        </td>
+                      </tr>
+                    </j:forEach>
+                  </tbody>
+                </table>
+              </j:if>
+
+              <h3>Executors</h3>
+              <j:if test="${empty(it.executors)}">
+                <p>No executors found.</p>
+              </j:if>
+              <j:if test="${!empty(it.executors)}">
+                <table class="jenkins-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Node</th>
+                      <th scope="col">Executor #</th>
+                      <th scope="col">Busy</th>
+                      <th scope="col">Current Executable</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <j:forEach var="executor" items="${it.executors}">
+                      <tr>
+                        <td>${executor.nodeName}</td>
+                        <td>${executor.executorNumber}</td>
+                        <td>${executor.busy ? 'Yes' : 'No'}</td>
+                        <td>${empty(executor.currentExecutable) ? '-' : executor.currentExecutable}</td>
+                        <td>
+                          <f:form method="post" action="interruptExecutor">
+                            <input type="hidden" name="nodeName" value="${executor.nodeName == 'controller' ? '' : executor.nodeName}" />
+                            <input type="hidden" name="executorNumber" value="${executor.executorNumber}" />
+                            <button type="submit" class="jenkins-button jenkins-!-destructive-color">
+                              Interrupt
+                            </button>
+                          </f:form>
+                        </td>
+                      </tr>
+                    </j:forEach>
+                  </tbody>
+                </table>
+              </j:if>
+            </section>
+          </j:if>
+
+          <j:if test="${selectedSection == 'agent'}">
+            <section>
+              <h2>Agent Sessions</h2>
+              <table class="jenkins-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Online agents</td>
+                    <td>${it.sessionSummary.onlineAgents}</td>
+                  </tr>
+                  <tr>
+                    <td>Offline agents</td>
+                    <td>${it.sessionSummary.offlineAgents}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </j:if>
+        </div>
+      </div>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

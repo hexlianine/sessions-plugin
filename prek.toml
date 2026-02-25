@@ -1,0 +1,52 @@
+[[repos]]
+repo = "builtin"
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+
+[[repos.hooks]]
+id = "check-case-conflict"
+
+[[repos.hooks]]
+id = "detect-private-key"
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+exclude = "^notes/"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+exclude = "^notes/"
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v5.0.0"
+
+[[repos.hooks]]
+id = "check-added-large-files"
+
+[[repos.hooks]]
+id = "check-yaml"
+
+[[repos.hooks]]
+id = "check-json"
+
+[[repos.hooks]]
+id = "check-xml"
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+args = ["--fix=lf"]
+exclude = "^notes/"
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "spotless"
+name = "Spotless Java/POM formatter"
+entry = "./mvnw spotless:apply"
+language = "system"
+files = "\\.(java|xml)$"
+exclude = "^notes/"
+pass_filenames = false

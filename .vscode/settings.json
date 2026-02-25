@@ -1,0 +1,35 @@
+{
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": false,
+  "java.format.settings.url": "${workspaceFolder}/fmt.xml",
+  "java.format.settings.profile": "CodeStyle",
+  "files.associations": {
+    "*.jelly": "xml"
+  },
+  "java.compile.nullAnalysis.mode": "automatic",
+  "[java]": {
+    "editor.formatOnSaveMode": "modifications"
+  },
+  "prettier.documentSelectors": [
+    "**/*.xml",
+    "**/*.html",
+    "**/*.jelly",
+    "**/*.js",
+    "**/*.css"
+  ],
+  "[xml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[js]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "java.configuration.updateBuildConfiguration": "automatic"
+}
