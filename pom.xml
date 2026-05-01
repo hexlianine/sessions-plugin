@@ -40,7 +40,7 @@
     <ban-junit4-imports.skip>false</ban-junit4-imports.skip>
     <hpi.bundledArtifacts>core,jai-imageio-core,javase,jcommander</hpi.bundledArtifacts>
     <hpi.strictBundledArtifacts>true</hpi.strictBundledArtifacts>
-    <lombok.version>1.18.42</lombok.version>
+    <lombok.version>1.18.46</lombok.version>
     <zxing.version>3.5.3</zxing.version>
     <!--
     | help prevent accidental usage of the deprecated commons-lang-2 library
